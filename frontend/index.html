@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bankroll — Banking Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="shortcut icon" href="./img/logo.png" type="image/x-icon">
+</head>
+<body>
+
+  <!-- ══════════════ AUTH SCREEN ══════════════ -->
+  <div id="auth-screen">
+    <div class="auth-bg-circle c1"></div>
+    <div class="auth-bg-circle c2"></div>
+    <div class="auth-bg-circle c3"></div>
+
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">🏦</div>
+        <div class="logo-text">Bank<span>Roll</span></div>
+      </div>
+      <p class="auth-tagline">Secure. Simple. Smart Banking.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="return false">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉</span>
+            <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('login-password', this)">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" onclick="handleLogin()">
+          <span>Sign In</span> <span class="btn-arrow">→</span>
+        </button>
+        <div class="form-msg" id="login-msg"></div>
+        <p class="auth-hint">Demo: john@Bankroll.com / password123</p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" style="display:none" onsubmit="return false">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="reg-firstname" placeholder="John"/>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="reg-lastname" placeholder="Doe"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉</span>
+            <input type="email" id="reg-email" placeholder="you@example.com"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <div class="input-wrap">
+            <span class="input-icon">📞</span>
+            <input type="tel" id="reg-phone" placeholder="+237 6XX XXX XXX"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Account Type</label>
+          <select id="reg-account-type">
+            <option value="Savings">Savings Account</option>
+            <option value="Current">Current Account</option>
+            <option value="Fixed Deposit">Fixed Deposit</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="reg-password" placeholder="Min 8 chars"/>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="reg-confirm" placeholder="Repeat"/>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" onclick="handleRegister()">
+          <span>Create Account</span> <span class="btn-arrow">→</span>
+        </button>
+        <div class="form-msg" id="register-msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ APP SHELL ══════════════ -->
+  <div id="app" style="display:none">
+
+    <!-- Mobile Top Bar -->
+    <header class="mobile-topbar">
+      <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="mobile-logo">Bank<span>Roll</span></div>
+      <div class="mobile-avatar" id="mobile-avatar">JD</div>
+    </header>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="sl-icon">🏦</span>
+        <span class="sl-name">Bank<span>Roll</span></span>
+        <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-label">Main</p>
+        <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+          <span class="ni-icon">📊</span><span class="ni-text">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="accounts" onclick="navigate('accounts', this)">
+          <span class="ni-icon">💳</span><span class="ni-text">Accounts</span>
+        </button>
+        <button class="nav-item" data-page="transactions" onclick="navigate('transactions', this)">
+          <span class="ni-icon">↔️</span><span class="ni-text">Transactions</span>
+        </button>
+        <button class="nav-item" data-page="transfer" onclick="navigate('transfer', this)">
+          <span class="ni-icon">📤</span><span class="ni-text">Transfer Funds</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-label">Management</p>
+        <button class="nav-item" data-page="customers" onclick="navigate('customers', this)">
+          <span class="ni-icon">👥</span><span class="ni-text">Customers</span>
+        </button>
+        <button class="nav-item" data-page="loans" onclick="navigate('loans', this)">
+          <span class="ni-icon">🏠</span><span class="ni-text">Loans</span>
+        </button>
+        <button class="nav-item" data-page="reports" onclick="navigate('reports', this)">
+          <span class="ni-icon">📈</span><span class="ni-text">Reports</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="sidebar-avatar">JD</div>
+          <div class="user-info">
+            <p class="ui-name" id="sidebar-name">John Doe</p>
+            <p class="ui-role">Account Holder</p>
+          </div>
+          <button class="logout-btn" onclick="handleLogout()" title="Logout">⏻</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ── DASHBOARD ── -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Good morning, <span id="dash-name">there</span> 👋</h1>
+            <p id="dash-date" class="page-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="sc-icon">💰</div>
+            <p class="sc-label">Total Balance</p>
+            <p class="sc-value" id="stat-balance">XAF 0</p>
+            <p class="sc-change up">↑ 12.5% this month</p>
+          </div>
+          <div class="stat-card">
+            <div class="sc-icon">📥</div>
+            <p class="sc-label">Total Income</p>
+            <p class="sc-value">XAF 540,000</p>
+            <p class="sc-change up">↑ 8.3% last month</p>
+          </div>
+          <div class="stat-card">
+            <div class="sc-icon">📤</div>
+            <p class="sc-label">Total Expenses</p>
+            <p class="sc-value">XAF 215,400</p>
+            <p class="sc-change down">↓ 3.2% this month</p>
+          </div>
+          <div class="stat-card">
+            <div class="sc-icon">🔄</div>
+            <p class="sc-label">Transactions</p>
+            <p class="sc-value" id="stat-txn">0</p>
+            <p class="sc-change up">This month</p>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <!-- Balance Card + Quick Transfer -->
+          <div class="dash-left">
+            <div class="balance-card">
+              <p class="bc-label">Primary Account</p>
+              <p class="bc-amount" id="balance-display">XAF 0</p>
+              <p class="bc-accno" id="account-no-display">•••• •••• ••••</p>
+              <div class="bc-footer">
+                <div class="bc-item"><p class="bc-val" id="balance-name">—</p><p class="bc-key">Account Holder</p></div>
+                <div class="bc-item"><p class="bc-val" id="balance-type">—</p><p class="bc-key">Account Type</p></div>
+                <div class="bc-item"><p class="bc-val">Active</p><p class="bc-key">Status</p></div>
+              </div>
+            </div>
+
+            <div class="card mt-24">
+              <div class="card-header">
+                <h2>Quick Transfer</h2>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>Recipient Account No.</label>
+                  <input type="text" id="qt-account" placeholder="e.g. ACC-8834"/>
+                </div>
+                <div class="form-group">
+                  <label>Amount (XAF)</label>
+                  <div class="input-wrap">
+                    <span class="input-icon fw">₣</span>
+                    <input type="number" id="qt-amount" placeholder="0"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <input type="text" id="qt-desc" placeholder="e.g. Rent payment"/>
+                </div>
+                <button class="btn-primary" onclick="doQuickTransfer()">Send Money →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Recent Activity</h2>
+              <button class="btn-sm btn-outline" onclick="navigate('transactions', null)">View All</button>
+            </div>
+            <div id="recent-activity"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── ACCOUNTS ── -->
+      <section class="page" id="page-accounts">
+        <div class="page-header">
+          <div><h1>My Accounts</h1><p class="page-subtitle">Manage all your bank accounts</p></div>
+          <button class="btn-sm btn-navy" onclick="openModal('modal-new-account')">+ Open Account</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Account Overview</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account No.</th><th>Type</th><th>Balance</th><th>Status</th><th>Opened</th><th>Action</th></tr></thead>
+              <tbody id="accounts-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSACTIONS ── -->
+      <section class="page" id="page-transactions">
+        <div class="page-header">
+          <div><h1>Transactions</h1><p class="page-subtitle">Full history of all account activity</p></div>
+          <button class="btn-sm btn-navy" onclick="openModal('modal-new-txn')">+ New</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Transaction History</h2>
+            <div class="search-bar">
+              <span>🔍</span>
+              <input type="text" placeholder="Search…" oninput="filterTxn(this.value)"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Status</th></tr></thead>
+              <tbody id="txn-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSFER ── -->
+      <section class="page" id="page-transfer">
+        <div class="page-header">
+          <div><h1>Transfer Funds</h1><p class="page-subtitle">Send money between accounts securely</p></div>
+        </div>
+        <div class="transfer-wrap">
+          <div class="card">
+            <div class="card-header"><h2>Initiate Transfer</h2></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label>From Account</label>
+                <select id="tf-from"></select>
+              </div>
+              <div class="form-group">
+                <label>To Account Number</label>
+                <input type="text" id="tf-to" placeholder="Enter recipient account number"/>
+              </div>
+              <div class="form-group">
+                <label>Amount (XAF)</label>
+                <div class="input-wrap">
+                  <span class="input-icon fw">₣</span>
+                  <input type="number" id="tf-amount" placeholder="0"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Transfer Note</label>
+                <input type="text" id="tf-note" placeholder="Payment reason"/>
+              </div>
+              <button class="btn-primary" onclick="submitTransfer()">Confirm Transfer →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CUSTOMERS ── -->
+      <section class="page" id="page-customers">
+        <div class="page-header">
+          <div><h1>Customers</h1><p class="page-subtitle">All registered bank customers</p></div>
+          <button class="btn-sm btn-navy" onclick="openModal('modal-add-customer')">+ Add Customer</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Customer Directory</h2>
+            <div class="search-bar">
+              <span>🔍</span>
+              <input type="text" placeholder="Search customers…" oninput="filterCustomers(this.value)"/>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Account Type</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody id="customers-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── LOANS ── -->
+      <section class="page" id="page-loans">
+        <div class="page-header">
+          <div><h1>Loans</h1><p class="page-subtitle">Track loan applications and disbursements</p></div>
+          <button class="btn-sm btn-navy" onclick="openModal('modal-loan')">+ Apply</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card"><div class="sc-icon">✅</div><p class="sc-label">Active Loans</p><p class="sc-value">4</p></div>
+          <div class="stat-card"><div class="sc-icon">⏳</div><p class="sc-label">Pending</p><p class="sc-value">2</p></div>
+          <div class="stat-card"><div class="sc-icon">💸</div><p class="sc-label">Disbursed</p><p class="sc-value">XAF 8.2M</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Loan Applications</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Customer</th><th>Amount</th><th>Type</th><th>Rate</th><th>Duration</th><th>Status</th></tr></thead>
+              <tbody id="loans-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── REPORTS ── -->
+      <section class="page" id="page-reports">
+        <div class="page-header">
+          <div><h1>Reports</h1><p class="page-subtitle">Financial overview and analytics</p></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="sc-icon">👤</div><p class="sc-label">Total Customers</p><p class="sc-value" id="rep-customers">0</p></div>
+          <div class="stat-card"><div class="sc-icon">💳</div><p class="sc-label">Total Accounts</p><p class="sc-value" id="rep-accounts">0</p></div>
+          <div class="stat-card"><div class="sc-icon">🔄</div><p class="sc-label">Transactions</p><p class="sc-value" id="rep-txns">0</p></div>
+          <div class="stat-card"><div class="sc-icon">💰</div><p class="sc-label">Funds Managed</p><p class="sc-value">XAF 45.2M</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Monthly Summary</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Month</th><th>Credits (XAF)</th><th>Debits (XAF)</th><th>Net (XAF)</th><th>Transactions</th></tr></thead>
+              <tbody>
+                <tr><td>May 2026</td><td class="text-green">+540,000</td><td class="text-red">-215,400</td><td><strong>+324,600</strong></td><td>14</td></tr>
+                <tr><td>April 2026</td><td class="text-green">+498,000</td><td class="text-red">-230,000</td><td><strong>+268,000</strong></td><td>11</td></tr>
+                <tr><td>March 2026</td><td class="text-green">+610,000</td><td class="text-red">-198,000</td><td><strong>+412,000</strong></td><td>18</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══════════════ MODALS ══════════════ -->
+
+  <!-- Add Customer -->
+  <div class="modal-overlay" id="modal-add-customer">
+    <div class="modal">
+      <div class="modal-head"><h2>Add New Customer</h2><button class="modal-close" onclick="closeModal('modal-add-customer')">✕</button></div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="mc-first" placeholder="John"/></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="mc-last" placeholder="Doe"/></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="mc-email" placeholder="john@example.com"/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="mc-phone" placeholder="+237 6XX XXX XXX"/></div>
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="mc-type"><option>Savings</option><option>Current</option><option>Fixed Deposit</option></select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-outline" onclick="closeModal('modal-add-customer')">Cancel</button>
+        <button class="btn-sm btn-navy" onclick="addCustomer()">Add Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Transaction -->
+  <div class="modal-overlay" id="modal-new-txn">
+    <div class="modal">
+      <div class="modal-head"><h2>Record Transaction</h2><button class="modal-close" onclick="closeModal('modal-new-txn')">✕</button></div>
+      <div class="form-group"><label>Description</label><input type="text" id="mt-desc" placeholder="Transaction description"/></div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="mt-type"><option value="credit">Credit (Deposit)</option><option value="debit">Debit (Withdrawal)</option></select>
+      </div>
+      <div class="form-group"><label>Amount (XAF)</label><input type="number" id="mt-amount" placeholder="0"/></div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-outline" onclick="closeModal('modal-new-txn')">Cancel</button>
+        <button class="btn-sm btn-navy" onclick="addTransaction()">Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open Account -->
+  <div class="modal-overlay" id="modal-new-account">
+    <div class="modal">
+      <div class="modal-head"><h2>Open New Account</h2><button class="modal-close" onclick="closeModal('modal-new-account')">✕</button></div>
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="na-type"><option>Savings</option><option>Current</option><option>Fixed Deposit</option></select>
+      </div>
+      <div class="form-group"><label>Initial Deposit (XAF)</label><input type="number" id="na-deposit" placeholder="Min. 10,000"/></div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-outline" onclick="closeModal('modal-new-account')">Cancel</button>
+        <button class="btn-sm btn-navy" onclick="openAccount()">Open Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Application -->
+  <div class="modal-overlay" id="modal-loan">
+    <div class="modal">
+      <div class="modal-head"><h2>Loan Application</h2><button class="modal-close" onclick="closeModal('modal-loan')">✕</button></div>
+      <div class="form-group">
+        <label>Loan Type</label>
+        <select id="ln-type"><option>Personal Loan</option><option>Mortgage</option><option>Business Loan</option><option>Auto Loan</option></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Amount (XAF)</label><input type="number" id="ln-amount" placeholder="e.g. 500000"/></div>
+        <div class="form-group"><label>Duration (months)</label><input type="number" id="ln-duration" placeholder="e.g. 12"/></div>
+      </div>
+      <div class="form-group"><label>Purpose</label><input type="text" id="ln-purpose" placeholder="Brief description"/></div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-outline" onclick="closeModal('modal-loan')">Cancel</button>
+        <button class="btn-sm btn-navy" onclick="applyLoan()">Submit Application</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Bottom Nav (Mobile) -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="bn-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+      <span class="bn-icon">📊</span><span class="bn-label">Home</span>
+    </button>
+    <button class="bn-item" data-page="accounts" onclick="navigate('accounts', this)">
+      <span class="bn-icon">💳</span><span class="bn-label">Accounts</span>
+    </button>
+    <button class="bn-item" data-page="transactions" onclick="navigate('transactions', this)">
+      <span class="bn-icon">↔️</span><span class="bn-label">Transfers</span>
+    </button>
+    <button class="bn-item" data-page="customers" onclick="navigate('customers', this)">
+      <span class="bn-icon">👥</span><span class="bn-label">Customers</span>
+    </button>
+    <button class="bn-item" data-page="reports" onclick="navigate('reports', this)">
+      <span class="bn-icon">📈</span><span class="bn-label">Reports</span>
+    </button>
+  </nav>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
